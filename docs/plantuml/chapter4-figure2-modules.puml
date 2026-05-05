@@ -1,0 +1,60 @@
+@startuml chapter4_figure2_modules
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam nodesep 28
+skinparam ranksep 22
+skinparam packageTitleAlignment center
+
+title Figure 4-2 — Major functional modules (grouped overview)
+
+/' Stacked packages (top → bottom): avoids cross-package hidden edges that
+   pull ranks in LR mode and produce a diagonal "staircase" between columns. '/
+
+top to bottom direction
+
+package "Cross-cutting" #F0F0F0 {
+  rectangle "Authentication & RBAC\n(JWT login / refresh,\nserver-side permissions)" as AUTH
+}
+
+package "Procurement" #E8F4FC {
+  rectangle "Procurement\nrequests" as REQ
+  rectangle "Approvals\nworkflow" as APP
+  rectangle "Plans & purchase\norders" as PO
+  rectangle "Shipment\ntracking" as TRK
+  REQ --> APP
+  APP --> PO
+  PO --> TRK
+}
+
+package "Inventory" #E8FCE8 {
+  rectangle "Stock-in /\nstock-out (dual-lock)" as INV
+  rectangle "Ledger &\nstock views" as LED
+  rectangle "Alerts &\nreports" as RPT
+  INV --> LED
+  LED --> RPT
+}
+
+package "Catalogue & supplier" #FFF5E6 {
+  rectangle "Supplies / categories /\nsuppliers" as CAT
+  rectangle "Supplier\nportal" as SUP
+  CAT --> SUP
+}
+
+package "Administration" #FCE8FC {
+  rectangle "Users &\ndepartments" as USR
+  rectangle "Audit &\nconfiguration" as AUD
+  USR --> AUD
+}
+
+legend bottom
+  Cross-cutting security applies to all coloured modules.
+  REST endpoints use JWT and role-based access control (RBAC).
+  Arrows into Cross-cutting are omitted to keep the diagram readable.
+endlegend
+
+@enduml

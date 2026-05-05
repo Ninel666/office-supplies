@@ -1,0 +1,162 @@
+@startuml chapter4_figure3_er_overview
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+
+title Figure 4-3 — High-level database ER overview (core entities)
+
+hide circle
+skinparam classAttributeIconSize 0
+
+entity "department" as DEP {
+  *id : INT <<PK>>
+  --
+  name
+}
+
+entity "user" as USR {
+  *id : INT <<PK>>
+  --
+  department_id : INT <<FK>>
+  role
+  supplier_id : INT <<FK, optional>>
+}
+
+entity "supplier" as SUP {
+  *id : INT <<PK>>
+  --
+  name
+  category_id : INT <<FK>>
+}
+
+entity "supplier_category" as SPC {
+  *id : INT <<PK>>
+  --
+  name
+}
+
+entity "category" as CAT {
+  *id : INT <<PK>>
+  --
+  name
+}
+
+entity "supply" as SPLY {
+  *id : INT <<PK>>
+  --
+  category_id : INT <<FK>>
+  supplier_id : INT <<FK, optional>>
+  stock_quantity
+}
+
+entity "supply_quote" as SQ {
+  *id : INT <<PK>>
+  --
+  supply_id : INT <<FK>>
+  supplier_id : INT <<FK>>
+  unit_price
+}
+
+entity "procurement_request" as PR {
+  *id : INT <<PK>>
+  --
+  request_no
+  requester_id : INT <<FK>>
+  department_id : INT <<FK>>
+  status
+}
+
+entity "procurement_item" as PI {
+  *id : INT <<PK>>
+  --
+  request_id : INT <<FK>>
+  supply_id : INT <<FK>>
+  quantity
+}
+
+entity "approval_history" as AH {
+  *id : INT <<PK>>
+  --
+  request_id : INT <<FK>>
+  decision_and_comment
+}
+
+entity "stock_transaction" as STX {
+  *id : INT <<PK>>
+  --
+  supply_id : INT <<FK>>
+  operator_id : INT <<FK>>
+  transaction_type
+  quantity
+}
+
+entity "stock_alert" as SAL {
+  *id : INT <<PK>>
+  --
+  supply_id : INT <<FK>>
+  alert_type
+}
+
+entity "procurement_plan" as PLN {
+  *id : INT <<PK>>
+  --
+  plan_no
+  purchaser_id : INT <<FK>>
+  status
+}
+
+entity "purchase_order" as PO {
+  *id : INT <<PK>>
+  --
+  order_no
+  plan_id : INT <<FK>>
+  supplier_id : INT <<FK>>
+  status
+}
+
+entity "purchase_order_item" as POI {
+  *id : INT <<PK>>
+  --
+  order_id : INT <<FK>>
+  supply_id : INT <<FK>>
+  quantity
+}
+
+DEP ||--o{ USR : employs
+USR }o--o| SUP : supplier_account
+
+SPC ||--o{ SUP : classifies
+
+CAT ||--o{ SPLY : classifies
+SUP ||--o{ SPLY : supplies
+
+SPLY ||--o{ SQ : quoted
+SUP ||--o{ SQ : offers
+
+USR ||--o{ PR : submits
+DEP ||--o{ PR : owns
+PR ||--o{ PI : lines
+SPLY ||--o{ PI : item
+
+PR ||--o{ AH : history
+
+SPLY ||--o{ STX : ledger
+USR ||--o{ STX : operator
+
+SPLY ||--o{ SAL : alerts
+
+USR ||--o{ PLN : owns_plan
+PLN ||--o{ PO : issues
+SUP ||--o{ PO : fulfils
+PO ||--o{ POI : lines
+SPLY ||--o{ POI : sku
+
+note bottom
+  Simplified for readability.\nExtension tables (notifications, stocktake, …) omitted.
+end note
+
+@enduml

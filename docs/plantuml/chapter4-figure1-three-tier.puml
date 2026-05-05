@@ -1,0 +1,41 @@
+@startuml chapter4_figure1_three_tier
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+title Figure 4-1 — Three-tier architecture (Office Supplies OSMS)
+
+package "Presentation tier (client)" as PT #E8F4FC {
+    rectangle "Vue 3 + Element Plus\n(Vite dev server :3000)" as FE
+    rectangle "Vue Router + Pinia\n(guards, session state)" as ST
+    rectangle "Axios\n(/api + /static via dev proxy)" as AX
+  }
+
+  package "Application tier (server)" as AT #E8FCE8 {
+    rectangle "Flask REST API\n(port 5000)" as FL
+    rectangle "Flask-JWT-Extended\n(access / refresh tokens)" as JWT
+    rectangle "Blueprints\nauth · user · supply · procurement ·\ninventory · admin · reports · purchase · …" as BP
+  }
+
+package "Data / coordination tier" as DT #FFF5E6 {
+  database "MySQL InnoDB\n(relational state)" as MY
+  database "Redis\n(distributed locks, SET NX)" as RD
+}
+
+FE -d-> ST : uses
+ST -d-> FE : renders
+FE -d-> AX : HTTP
+AX -d-> FL : JSON /api
+FL -d-> JWT : secures
+FL -d-> BP : routes
+BP -d-> MY : SQLAlchemy ORM
+BP -d-> RD : locks / coord
+
+note bottom of RD
+  Redis is used for outer coordination on\nconcurrency-sensitive inventory paths;\nauthoritative quantities remain in MySQL.
+end note
+
+@enduml
